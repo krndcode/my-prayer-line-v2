@@ -45,6 +45,14 @@ function asServerConfigError(error) {
 }
 
 export function sendInvitationError(error) {
+  // Next.js uses special digest errors to bail out of prerendering / control
+  // framework flow (e.g. NEXT_PRERENDER_INTERRUPTED, NEXT_HTTP_ERROR_FALLBACK).
+  // These must not be converted into JSON responses.
+  const digest = error && typeof error === "object" ? error.digest : null;
+  if (typeof digest === "string" && digest.startsWith("NEXT_")) {
+    throw error;
+  }
+
   if (error instanceof ApiError) {
     return Response.json(
       { error: error.code, message: error.publicMessage },

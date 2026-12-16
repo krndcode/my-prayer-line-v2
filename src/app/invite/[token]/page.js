@@ -1,8 +1,8 @@
 "use client";
 
-import { use, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 import {
   AlertCircle,
@@ -43,10 +43,10 @@ function formatDateTime(value) {
   });
 }
 
-export default function InviteAcceptPage({ params }) {
-  const resolvedParams = use(params);
-  const rawToken = resolvedParams?.token;
-  const token = typeof rawToken === "string" ? rawToken : "";
+function InviteAcceptPageContent() {
+  const params = useParams();
+  const rawToken = params?.token;
+  const token = typeof rawToken === "string" ? rawToken : Array.isArray(rawToken) ? rawToken[0] || "" : "";
   const router = useRouter();
 
   const [user, setUser] = useState(null);
@@ -347,5 +347,21 @@ export default function InviteAcceptPage({ params }) {
         </p>
       </div>
     </main>
+  );
+}
+export default function InviteAcceptPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#fafbf9] px-4 py-8 sm:py-14">
+          <div className="mx-auto flex w-full max-w-2xl items-center justify-center gap-3 py-20 text-sm text-[#6d7f76]">
+            <LoaderCircle size={20} className="animate-spin text-[#059669]" />
+            Loading invitation...
+          </div>
+        </main>
+      }
+    >
+      <InviteAcceptPageContent />
+    </Suspense>
   );
 }
